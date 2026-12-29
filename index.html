@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>New Year 2027 — For You</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Great Vibes, Amiri & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-center: #3d0611;
+      --bg-edge: #160205;
+      --ivory: #f6efe6;
+      --ivory-frame: #d8c8b6;
+      --burgundy-ink: #4a0714;
+      --player-bg: #2a060d;
+      --gold: #e6c88d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 35%, var(--bg-center) 0%, #240309 55%, var(--bg-edge) 100%);
+      background-attachment: fixed;
+      color: #ffffff;
+      font-family: 'Playfair Display', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    body.locked {
+      overflow: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-arabic {
+      font-family: 'Cairo', 'Amiri', serif;
+    }
+
+    /* Fixed canvas layers */
+    #snowCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snowCanvas { z-index: 1; }
+    #confettiCanvas { z-index: 45; }
+
+    /* Subtle glass lock card */
+    .glass-card {
+      background: rgba(34, 4, 10, 0.72);
+      border: 1px solid rgba(230, 200, 141, 0.22);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Envelope 3D hover & open transition */
+    .envelope-wrap {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+    .envelope-body {
+      position: relative;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.75));
+    }
+    .envelope-wrap:hover .envelope-body {
+      transform: translateY(-4px) scale(1.015);
+    }
+    .envelope-wrap.opening .envelope-body {
+      transform: scale(1.08) translateY(-16px);
+      opacity: 0;
+    }
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .envelope-wrap.opening .envelope-flap {
+      transform: rotateX(160deg);
+    }
+
+    /* Ivory paper letter card */
+    .letter-paper {
+      position: relative;
+      background-color: var(--ivory);
+      background-image:
+        radial-gradient(rgba(74, 7, 20, 0.035) 1px, transparent 0),
+        linear-gradient(160deg, #faf5ee 0%, #f2e8da 100%);
+      background-size: 22px 22px, 100% 100%;
+      color: var(--burgundy-ink);
+      border-radius: 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+    .letter-inner-frame {
+      border: 1px solid rgba(154, 122, 92, 0.42);
+      border-radius: 14px;
+    }
+
+    /* Music player card */
+    .player-card {
+      background: linear-gradient(160deg, #2e070f 0%, #22040a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Custom progress slider */
+    input[type="range"].player-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].player-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+    }
+    input[type="range"].player-range::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+    }
+
+    /* Polaroid Carousel */
+    .polaroid-track {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .polaroid-track::-webkit-scrollbar {
+      display: none;
+    }
+    .polaroid-card {
+      scroll-snap-align: center;
+      background: #f7f3ed;
+      color: var(--burgundy-ink);
+      padding: 12px 12px 20px 12px;
+      border-radius: 6px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      transition: transform 0.3s ease;
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    @keyframes fadeScaleIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-hny {
+      animation: fadeScaleIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.7s ease both;
+    }
+
+    /* Typewriter cursor */
+    .cursor-blink::after {
+      content: '|';
+      margin-left: 2px;
+      opacity: 1;
+      animation: blink 0.8s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      to { opacity: 0; }
+    }
+  </style>
+</head>
+<body class="locked">
+  <!-- Ambient Snow / Sparkle Canvas -->
+  <canvas id="snowCanvas"></canvas>
+  <!-- Confetti Burst Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Subtle Floating Customize Button (Bottom Right) -->
+  <button
+    id="openCustomizeBtn"
+    type="button"
+    class="fixed bottom-4 right-4 z-40 rounded-full px-4 py-2 text-xs font-sans tracking-wide bg-[#2a060d]/90 hover:bg-[#420915] border border-[#e6c88d]/35 text-[#f6efe6] shadow-xl backdrop-blur-md transition flex items-center gap-1.5"
+  >
+    <span>Customize</span>
+    <span class="text-[#e6c88d]">Edit</span>
+  </button>
+
+  <!-- Saved Toast -->
+  <div
+    id="toastEl"
+    class="fixed bottom-16 right-4 z-50 hidden rounded-full px-4 py-1.5 text-xs font-sans font-semibold bg-[#e6c88d] text-[#160205] shadow-xl"
+  >
+    Saved!
+  </div>
+
+  <!-- =========================================================
+       1. PASSWORD LOCK SCREEN
+       ========================================================= -->
+  <section
+    id="lockScreen"
+    class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#160205]/80 backdrop-blur-md transition-opacity duration-500"
+  >
+    <div class="glass-card w-full max-w-sm rounded-3xl p-8 text-center fade-in">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-[#3d0611] border border-[#e6c88d]/35 flex items-center justify-center text-[#e6c88d]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <h1 class="font-serif-display text-3xl text-white mb-1.5 tracking-wide">Private Gift</h1>
+      <p class="text-xs sm:text-sm text-[#e8b4b8]/85 mb-6 font-sans">Enter password to unlock</p>
+
+      <form id="unlockForm" class="space-y-3.5">
+        <input
+          id="passwordInput"
+          type="password"
+          inputmode="text"
+          autocomplete="off"
+          placeholder="DD/MM/YYYY"
+          class="w-full rounded-2xl bg-black/40 border border-[#e6c88d]/30 px-4 py-3 text-center text-base tracking-[0.2em] text-white placeholder-white/30 font-sans focus:outline-none focus:border-[#e6c88d] transition"
+        />
+        <p id="lockError" class="hidden text-xs text-rose-300 font-sans">
+          Incorrect password — please try again.
+        </p>
+        <button
+          type="submit"
+          class="w-full rounded-2xl py-3 text-sm font-sans font-semibold bg-[#e6c88d] hover:bg-[#f0d5a0] text-[#1a0307] shadow-lg transition active:scale-[0.98]"
+        >
+          Unlock
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. COUNTDOWN SCREEN
+       ========================================================= -->
+  <section
+    id="countdownScreen"
+    class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-12 text-center hidden"
+  >
+    <div class="w-full max-w-md fade-in">
+      <div class="font-serif-display text-6xl sm:text-7xl tracking-[0.14em] text-white font-normal leading-none mb-2 pl-[0.14em]">
+        2027
+      </div>
+      <div class="text-[11px] sm:text-xs uppercase tracking-[0.42em] text-white/85 font-sans mb-2 pl-[0.42em]">
+        New Year
+      </div>
+      <div class="font-script text-5xl sm:text-6xl text-white mb-10 leading-tight">
+        Countdown
+      </div>
+
+      <!-- Countdown Numbers Row -->
+      <div class="flex items-center justify-center gap-2 sm:gap-3.5 text-white mb-8">
+        <div class="min-w-[54px] sm:min-w-[66px]">
+          <div id="cdDays" class="font-serif-display text-2xl sm:text-3xl tracking-widest">00</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-white/65 font-sans mt-1.5">Days</div>
+        </div>
+        <span class="font-serif-display text-xl text-white/60 -mt-5">:</span>
+        <div class="min-w-[54px] sm:min-w-[66px]">
+          <div id="cdHours" class="font-serif-display text-2xl sm:text-3xl tracking-widest">00</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-white/65 font-sans mt-1.5">Hours</div>
+        </div>
+        <span class="font-serif-display text-xl text-white/60 -mt-5">:</span>
+        <div class="min-w-[54px] sm:min-w-[66px]">
+          <div id="cdMinutes" class="font-serif-display text-2xl sm:text-3xl tracking-widest">00</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-white/65 font-sans mt-1.5">Minutes</div>
+        </div>
+        <span class="font-serif-display text-xl text-white/60 -mt-5">:</span>
+        <div class="min-w-[54px] sm:min-w-[66px]">
+          <div id="cdSeconds" class="font-serif-display text-2xl sm:text-3xl tracking-widest">00</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-white/65 font-sans mt-1.5">Seconds</div>
+        </div>
+      </div>
+
+      <p id="countdownSubtitleEl" class="font-serif-display italic text-xs sm:text-sm text-white/80 mb-14">
+        Come back on the night of December 31, at 12.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          id="test5sBtn"
+          type="button"
+          class="rounded-full px-4 py-2 text-[11px] font-sans bg-white/10 hover:bg-white/15 border border-white/15 text-white/85 transition"
+        >
+          Test 5-sec Countdown
+        </button>
+        <button
+          id="skipToGiftBtn"
+          type="button"
+          class="rounded-full px-4 py-2 text-[11px] font-sans bg-[#e6c88d]/15 hover:bg-[#e6c88d]/25 border border-[#e6c88d]/40 text-[#f5dfb0] transition"
+        >
+          Skip / Open Gift Now
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. HAPPY NEW YEAR CELEBRATION SCREEN
+       ========================================================= -->
+  <section
+    id="celebrationScreen"
+    class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 text-center hidden cursor-pointer"
+  >
+    <div id="hnyTextWrap" class="animate-hny select-none">
+      <div class="font-script text-6xl sm:text-8xl text-white leading-[0.95] drop-shadow-[0_6px_28px_rgba(255,255,255,0.2)]">
+        Happy
+      </div>
+      <div class="font-script text-6xl sm:text-8xl text-white leading-[1.05] drop-shadow-[0_6px_28px_rgba(255,255,255,0.2)]">
+        New Year
+      </div>
+    </div>
+    <p class="mt-8 text-[10px] uppercase tracking-[0.3em] text-white/50 font-sans">Tap to continue</p>
+  </section>
+
+  <!-- =========================================================
+       4. ENVELOPE SCREEN
+       ========================================================= -->
+  <section
+    id="envelopeScreen"
+    class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-12 text-center hidden"
+  >
+    <div class="fade-in flex flex-col items-center">
+      <p class="font-script text-4xl sm:text-5xl text-white mb-6">For you</p>
+
+      <!-- Dark Burgundy Embossed Envelope with Crimson Wax Seal -->
+      <div id="envelopeTrigger" class="envelope-wrap w-[295px] sm:w-[350px]" role="button" tabindex="0" aria-label="Open Envelope">
+        <div class="envelope-body">
+          <svg viewBox="0 0 360 230" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="envBase" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4e0814" />
+                <stop offset="50%" stop-color="#3a050f" />
+                <stop offset="100%" stop-color="#28030a" />
+              </linearGradient>
+              <linearGradient id="envFlap" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#5c0b19" />
+                <stop offset="100%" stop-color="#36050e" />
+              </linearGradient>
+              <radialGradient id="waxSeal" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#c92a38" />
+                <stop offset="55%" stop-color="#8b0e1b" />
+                <stop offset="100%" stop-color="#4c040c" />
+              </radialGradient>
+            </defs>
+
+            <!-- Main Envelope Rectangle -->
+            <rect x="4" y="4" width="352" height="222" rx="10" fill="url(#envBase)" stroke="rgba(230,200,141,0.22)" stroke-width="1" />
+
+            <!-- Inner Fold Lines -->
+            <path d="M8 220 L180 120 L352 220" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="2" />
+            <path d="M8 220 L180 122 L352 220" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+
+            <!-- Top Embossed Flap -->
+            <g class="envelope-flap">
+              <path d="M6 10 Q6 4 12 4 L348 4 Q354 4 354 10 L180 132 Z" fill="url(#envFlap)" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" />
+              <!-- Decorative Botanical/Corner Flourishes on Flap -->
+              <path d="M36 22 Q70 28 96 50 M48 38 Q72 42 86 58" fill="none" stroke="rgba(230,200,141,0.18)" stroke-width="1" stroke-linecap="round" />
+              <path d="M324 22 Q290 28 264 50 M312 38 Q288 42 274 58" fill="none" stroke="rgba(230,200,141,0.18)" stroke-width="1" stroke-linecap="round" />
+              <path d="M180 28 L173 48 L180 44 L187 48 Z" fill="rgba(230,200,141,0.15)" />
+            </g>
+
+            <!-- Subtle Side Flourishes -->
+            <path d="M22 195 Q45 170 62 152 M22 206 Q54 190 76 172" fill="none" stroke="rgba(230,200,141,0.14)" stroke-width="1" />
+            <path d="M338 195 Q315 170 298 152 M338 206 Q306 190 284 172" fill="none" stroke="rgba(230,200,141,0.14)" stroke-width="1" />
+
+            <!-- Glossy Crimson Wax Seal -->
+            <g transform="translate(180, 128)">
+              <circle r="24" fill="rgba(0,0,0,0.45)" cy="3" />
+              <path d="M-21,-5 C-23,-14 -14,-22 -4,-21 C4,-23 15,-20 20,-12 C24,-3 22,9 15,17 C7,23 -6,23 -15,17 C-22,11 -22,2 -21,-5 Z" fill="url(#waxSeal)" stroke="#5c0812" stroke-width="1.2" />
+              <circle r="15" fill="none" stroke="rgba(255,215,190,0.32)" stroke-width="1" />
+              <path d="M0,-6 C-4,-11 -10,-7 -10,-2 C-10,4 0,9 0,9 C0,9 10,4 10,-2 C10,-7 4,-11 0,-6 Z" fill="rgba(255,220,200,0.35)" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <p class="mt-7 text-[11px] uppercase tracking-[0.42em] text-white/75 font-sans pl-[0.42em]">Open</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. MAIN SCROLLABLE GIFT EXPERIENCE
+       ========================================================= -->
+  <main id="giftExperience" class="relative z-10 max-w-md sm:max-w-lg mx-auto px-4 pt-12 pb-28 space-y-14 hidden">
+
+    <!-- Section A: Romantic Letter Card -->
+    <section class="fade-in pt-4">
+      <div class="letter-paper p-3.5 sm:p-4 relative">
+        <!-- Velvet Burgundy Bow (Top Left) -->
+        <svg viewBox="0 0 120 96" class="w-24 sm:w-28 h-auto absolute -top-5 -left-4 z-20 pointer-events-none drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]">
+          <defs>
+            <linearGradient id="velvetBow" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6b0d1f" />
+              <stop offset="50%" stop-color="#4a0714" />
+              <stop offset="100%" stop-color="#2b030b" />
+            </linearGradient>
+          </defs>
+          <!-- Trailing tails -->
+          <path d="M52,44 C36,62 20,76 8,86 L24,89 C38,76 48,62 58,46 Z" fill="url(#velvetBow)" />
+          <path d="M58,46 C64,66 72,82 82,94 L68,94 C58,82 54,64 52,46 Z" fill="url(#velvetBow)" />
+          <!-- Left & Right loops -->
+          <path d="M54,38 C32,12 6,16 12,38 C16,52 38,48 54,42 Z" fill="url(#velvetBow)" stroke="#290209" stroke-width="0.8" />
+          <path d="M58,38 C82,8 112,18 106,38 C100,52 76,48 58,42 Z" fill="url(#velvetBow)" stroke="#290209" stroke-width="0.8" />
+          <!-- Highlight creases -->
+          <path d="M46,35 C30,22 18,24 20,35" fill="none" stroke="rgba(255,210,210,0.2)" stroke-width="2" stroke-linecap="round" />
+          <path d="M66,35 C84,22 96,24 94,35" fill="none" stroke="rgba(255,210,210,0.2)" stroke-width="2" stroke-linecap="round" />
+          <!-- Center knot -->
+          <rect x="47" y="31" width="18" height="16" rx="5" fill="#3a050f" stroke="#220208" stroke-width="1" />
+        </svg>
+
+        <!-- Bottom-Right Velvet Ribbon Accent -->
+        <svg viewBox="0 0 90 90" class="w-16 sm:w-20 h-auto absolute -bottom-2 -right-2 z-20 pointer-events-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]">
+          <path d="M84,20 C76,48 56,72 22,84 L38,88 C66,76 84,54 90,26 Z" fill="#4a0714" />
+          <path d="M86,26 C78,52 60,72 30,84" fill="none" stroke="rgba(255,210,210,0.16)" stroke-width="2" />
+        </svg>
+
+        <div class="letter-inner-frame px-6 py-12 sm:px-9 sm:py-14 relative z-10">
+          <div
+            id="letterMessageEl"
+            dir="rtl"
+            class="font-arabic whitespace-pre-line text-[15px] sm:text-[17px] leading-[2.05] text-[#4a0714] text-right font-medium"
+          ></div>
+
+          <div class="mt-9 pt-5 border-t border-[#4a0714]/15 text-center">
+            <p id="letterSignatureEl" class="text-xl sm:text-2xl text-[#4a0714] tracking-wide" dir="ltr"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section B: My Favorite Song Player -->
+    <section class="fade-in">
+      <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.35em] text-white/75 text-center font-sans mb-3.5 pl-[0.35em]">
+        My Favorite Song
+      </p>
+
+      <div class="player-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center gap-4">
+          <img
+            id="songCoverEl"
+            src="https://placehold.co/160x160/4a0714/e6c88d?text=%E2%99%AA"
+            alt="Song Cover"
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-white/10 shrink-0 shadow-md"
+          />
+
+          <div class="flex-1 min-w-0">
+            <h3 id="songTitleEl" class="font-serif-display text-lg sm:text-xl text-white truncate">Our song</h3>
+            <p id="songArtistEl" class="text-xs text-white/60 font-sans mb-3 truncate">For you</p>
+
+            <!-- Thin White Progress Bar -->
+            <input id="audioProgress" type="range" min="0" max="100" value="0" class="player-range w-full block" />
+            <div class="flex items-center justify-between text-[10px] text-white/60 font-sans mt-1.5" dir="ltr">
+              <span id="audioCurr">0:00</span>
+              <span id="audioDur">0:00</span>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="flex items-center justify-center gap-5 mt-2 text-white/90">
+              <button id="prevTrackBtn" type="button" class="p-1.5 hover:text-white transition" aria-label="Restart">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>
+              </button>
+              <button id="playPauseBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" aria-label="Play or Pause">
+                <svg id="playIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+              </button>
+              <button id="forwardTrackBtn" type="button" class="p-1.5 hover:text-white transition" aria-label="Forward 10s">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z"/></svg>
+              </button>
+              <button id="muteBtn" type="button" class="p-1.5 hover:text-white transition" aria-label="Mute or Unmute">
+                <svg id="volOnIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                <svg id="volOffIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p id="audioStatusHint" class="text-[10px] text-center text-white/45 font-sans mt-2">
+        Playing romantic ambient melody • Upload MP3 in Customize
+      </p>
+      <audio id="audioPlayer" preload="auto" loop></audio>
+    </section>
+
+    <!-- Section C: Memories of the Year (12-Month Polaroid Carousel) -->
+    <section class="fade-in pt-4">
+      <h2 class="font-script text-4xl sm:text-5xl text-white text-center mb-6">Memories of the Year</h2>
+
+      <div id="polaroidTrack" class="polaroid-track flex gap-5 overflow-x-auto pb-6 pt-2 px-6 -mx-4">
+        <!-- Populated dynamically -->
+      </div>
+      <p class="text-center text-[10px] uppercase tracking-[0.26em] text-white/50 font-sans mt-1">
+        Swipe to see all 12 months
+      </p>
+    </section>
+
+    <!-- Section D: Closing Outro (Typewriter) -->
+    <section id="outroSection" class="min-h-[48vh] flex flex-col items-center justify-center text-center py-14 px-4">
+      <p id="twLine1" class="font-script text-3xl sm:text-4xl text-white min-h-[2.5rem]"></p>
+      <h2 id="twLine2" class="font-serif-display text-4xl sm:text-5xl text-white tracking-wide mt-1 min-h-[3.2rem]"></h2>
+      <p id="twLine3" class="font-serif-display text-sm sm:text-base text-white/80 mt-2.5 min-h-[1.8rem]"></p>
+
+      <button
+        id="replayBtn"
+        type="button"
+        class="mt-12 rounded-full px-6 py-2.5 text-[11px] uppercase tracking-[0.22em] font-sans bg-white/10 hover:bg-white/15 border border-white/20 text-white/85 transition"
+      >
+        Replay from Beginning
+      </button>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       6. CUSTOMIZE / EDIT SLIDE-OVER DRAWER
+       ========================================================= -->
+  <aside
+    id="customizeDrawer"
+    class="fixed inset-0 z-50 hidden justify-end bg-black/75 backdrop-blur-sm font-sans"
+  >
+    <div class="w-full max-w-md h-full bg-[#1a0308] border-l border-[#e6c88d]/25 overflow-y-auto p-6 space-y-6 text-white shadow-2xl">
+      <div class="flex items-start justify-between border-b border-white/10 pb-4">
+        <div>
+          <h2 class="font-serif-display text-2xl">Customize Gift</h2>
+          <p class="text-[11px] text-white/60">Changes save automatically in your browser</p>
+        </div>
+        <button id="closeCustomizeBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">
+          ✕
+        </button>
+      </div>
+
+      <!-- Quick Preview Actions -->
+      <div class="space-y-2">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e6c88d]">Quick Actions</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="drawerPreview5sBtn" type="button" class="rounded-xl px-3 py-1.5 text-xs bg-white/10 hover:bg-white/15">Preview 5s Countdown</button>
+          <button id="drawerJumpGiftBtn" type="button" class="rounded-xl px-3 py-1.5 text-xs bg-white/10 hover:bg-white/15">Jump to Gift</button>
+          <button id="drawerHideEditBtn" type="button" class="rounded-xl px-3 py-1.5 text-xs bg-white/10 hover:bg-white/15">Hide Edit Button (Share View)</button>
+          <button id="drawerLockNowBtn" type="button" class="rounded-xl px-3 py-1.5 text-xs bg-[#4a0714] border border-[#e6c88d]/30">Lock Now</button>
+        </div>
+      </div>
+
+      <!-- Security / Password -->
+      <div class="space-y-2.5 border-t border-white/10 pt-4">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e6c88d]">Security / Password</p>
+        <input id="cfgPassword" type="text" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+      </div>
+
+      <!-- Countdown -->
+      <div class="space-y-2.5 border-t border-white/10 pt-4">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e6c88d]">Countdown Target Date</p>
+        <input id="cfgTargetDate" type="datetime-local" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+      </div>
+
+      <!-- Song -->
+      <div class="space-y-2.5 border-t border-white/10 pt-4">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e6c88d]">My Favorite Song</p>
+        <input id="cfgSongTitle" type="text" placeholder="Song Title" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+        <input id="cfgSongArtist" type="text" placeholder="Artist" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+        <input id="cfgAudioUrl" type="url" placeholder="Audio URL (.mp3) — optional" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+        <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer rounded-xl px-3 py-2 text-xs bg-white/10 hover:bg-white/20">
+            Upload MP3 File
+            <input id="cfgMp3File" type="file" accept="audio/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer rounded-xl px-3 py-2 text-xs bg-white/10 hover:bg-white/20">
+            Upload Cover Image
+            <input id="cfgCoverFile" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Letter -->
+      <div class="space-y-2.5 border-t border-white/10 pt-4">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e6c88d]">Romantic Letter</p>
+        <textarea id="cfgLetter" rows="7" dir="rtl" class="font-arabic w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white leading-relaxed"></textarea>
+        <input id="cfgSignature" type="text" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+      </div>
+
+      <!-- Closing Outro -->
+      <div class="space-y-2 border-t border-white/10 pt-4">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e6c88d]">Closing Outro</p>
+        <input id="cfgOutro1" type="text" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white" />
+        <input id="cfgOutro2" type="text" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white" />
+        <input id="cfgOutro3" type="text" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-white" />
+      </div>
+
+      <!-- 12 Months Photos -->
+      <div class="space-y-2.5 border-t border-white/10 pt-4">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#e6c88d]">Memories Photos (12 Months)</p>
+        <div id="drawerPhotosList" class="space-y-2"></div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="flex flex-col gap-2 border-t border-white/10 pt-4 pb-6">
+        <button id="saveApplyBtn" type="button" class="w-full rounded-xl py-2.5 text-sm font-semibold bg-[#e6c88d] text-[#160205] hover:bg-[#f0d5a0] transition">
+          Save & Apply Changes
+        </button>
+        <button id="resetDefaultBtn" type="button" class="w-full rounded-xl py-2 text-xs bg-white/10 hover:bg-white/15 text-white/80">
+          Reset Everything to Default
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hidden file picker for direct photo change on Polaroid cards -->
+  <input id="quickPhotoInput" type="file" accept="image/*" class="hidden" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ny2027_cinematic_maryam_v2';
+
+      const DEFAULT_CONFIG = {
+        password: '31/12/2026',
+        targetDate: '2027-01-01T00:00',
+        countdownSubtitle: 'Come back on the night of December 31, at 12.',
+        letterMessage:
+`مريومتي حبيبتي ❣️
+سنة جديدة داخلة عليناا وكل ال نفسي فيه انك تفضلي معاياا ف كل السنين اللي جاية يمكن السنة ال فاتت مكنتش كلها سهلة ويمكن عدينا بلحظات حلوة ولحظات صعبة بس ناا مبسوط انناا لس مع بعض وان لس عندناا ذكريات كتير مستنيانا نعيشهاا
+
+عايزك تعرفي ان وجودك ف حياتي فارق معاياا اكتر مما تتخيلي وانك مش مجرد شخص بحبه ناا نفسي اشوفك مبسوطه وناجحة ومحققة كل ال بتحلمي بيه ونفسي اكون دايماا جنبك ف  كل خطوة
+
+مش هقولك ان السنة الجديدة هتكون مثالية واحسن حاجه بس 
+اوعدك اني هفضل احاول اخلي ايامنا احلى وافضل اختارك واتمسك بيكي ونكبر سواا ونحقق الحاجات ال نفسناا فيهاا
+
+كل سنة ونتي حبيبتي وكل سنة ونتي اقرب لقلبي ويارب السنة دي تكون بداية لحاجات كتير حلوة ليناا ونفضل بعد سنين نبص لورا ونفتكر انناا بدأناا كل دا ولس مكملين
+
+بحبك اويي يمريم ونفسي كل سنة جديدة تيجي ونتي معاياا ❣️
+🫂`,
+        signature: '𝑮𝒐𝒅"𝒔 𝒈𝒊𝒇𝒕ᥫ᭡💍"',
+        songTitle: 'Our song',
+        songArtist: 'For you',
+        audioUrl: '',
+        coverUrl: 'https://placehold.co/160x160/4a0714/e6c88d?text=%E2%99%AA',
+        outro1: 'Made with love for you',
+        outro2: 'Welcome 2027',
+        outro3: "I hope it's a happy year for you",
+        memories: [
+          { month: 'January', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=January', favorite: false },
+          { month: 'February', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=February', favorite: false },
+          { month: 'March', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=March', favorite: false },
+          { month: 'April', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=April', favorite: false },
+          { month: 'May', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=May', favorite: false },
+          { month: 'June', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=June', favorite: false },
+          { month: 'July', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=July', favorite: false },
+          { month: 'August', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=August', favorite: false },
+          { month: 'September', src: 'https://placehold.co/480x620/4a0714/e6c88d?text=September+%E2%98%85', favorite: true },
+          { month: 'October', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=October', favorite: false },
+          { month: 'November', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=November', favorite: false },
+          { month: 'December', src: 'https://placehold.co/480x620/3b0711/f6efe6?text=December', favorite: false }
+        ]
+      };
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_CONFIG);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(DEFAULT_CONFIG),
+            ...parsed,
+            memories: Array.isArray(parsed.memories) && parsed.memories.length === 12
+              ? parsed.memories
+              : structuredClone(DEFAULT_CONFIG.memories)
+          };
+        } catch (e) {
+          return structuredClone(DEFAULT_CONFIG);
+        }
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (e) {
+          // Graceful fallback if localStorage quota exceeded
+        }
+      }
+
+      let config = loadConfig();
+      let countdownTimer = null;
+      let celebrationTimeout = null;
+      let quickPhotoIdx = 0;
+      let typewriterStarted = false;
+
+      // DOM elements
+      const lockScreen = document.getElementById('lockScreen');
+      const countdownScreen = document.getElementById('countdownScreen');
+      const celebrationScreen = document.getElementById('celebrationScreen');
+      const envelopeScreen = document.getElementById('envelopeScreen');
+      const giftExperience = document.getElementById('giftExperience');
+      const unlockForm = document.getElementById('unlockForm');
+      const passwordInput = document.getElementById('passwordInput');
+      const lockError = document.getElementById('lockError');
+      const audioPlayer = document.getElementById('audioPlayer');
+      const toastEl = document.getElementById('toastEl');
+      const openCustomizeBtn = document.getElementById('openCustomizeBtn');
+      const customizeDrawer = document.getElementById('customizeDrawer');
+      const quickPhotoInput = document.getElementById('quickPhotoInput');
+
+      function showToast(msg = 'Saved!') {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        setTimeout(() => toastEl.classList.add('hidden'), 2000);
+      }
+
+      function switchTo(target) {
+        [countdownScreen, celebrationScreen, envelopeScreen, giftExperience].forEach((s) => s.classList.add('hidden'));
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      /* =========================================================
+         BUILT-IN WEB AUDIO ROMANTIC MUSIC-BOX FALLBACK
+         Ensures audio plays immediately upon unlock even without MP3
+         ========================================================= */
+      let audioCtx = null;
+      let melodyTimer = null;
+      let isPlaying = false;
+      let isMuted = false;
+      let synthElapsed = 0;
+      let noteIdx = 0;
+
+      // Gentle romantic waltz notes (Hz)
+      const MELODY = [
+        [392.00, 0.45], [493.88, 0.45], [587.33, 0.45], [659.25, 0.9],
+        [587.33, 0.45], [493.88, 0.45], [523.25, 0.9], [440.00, 0.45],
+        [392.00, 0.45], [440.00, 0.45], [493.88, 0.9], [523.25, 0.45],
+        [587.33, 0.9], [659.25, 0.45], [587.33, 0.45], [493.88, 1.1]
+      ];
+
+      function playChime(freq, duration) {
+        if (!audioCtx || isMuted) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.6);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration * 1.7);
+      }
+
+      function startSynthLoop() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (melodyTimer) return;
+
+        isPlaying = true;
+        updatePlayUI();
+
+        const step = () => {
+          if (!isPlaying) return;
+          const [freq, dur] = MELODY[noteIdx % MELODY.length];
+          playChime(freq, dur);
+          noteIdx++;
+          synthElapsed = (synthElapsed + dur) % 60;
+          if (!config.audioUrl) {
+            document.getElementById('audioCurr').textContent = fmtTime(synthElapsed);
+            document.getElementById('audioDur').textContent = '1:00';
+            document.getElementById('audioProgress').value = (synthElapsed / 60) * 100;
+          }
+          melodyTimer = setTimeout(step, dur * 1000);
+        };
+        step();
+      }
+
+      function stopSynthLoop() {
+        clearTimeout(melodyTimer);
+        melodyTimer = null;
+      }
+
+      function triggerAutoPlayAudio() {
+        if (config.audioUrl) {
+          stopSynthLoop();
+          if (audioPlayer.src !== config.audioUrl) {
+            audioPlayer.src = config.audioUrl;
+          }
+          audioPlayer.muted = isMuted;
+          audioPlayer.play().then(() => {
+            isPlaying = true;
+            updatePlayUI();
+          }).catch(() => {
+            startSynthLoop();
+          });
+        } else {
+          audioPlayer.pause();
+          startSynthLoop();
+        }
+      }
+
+      function togglePlayPause() {
+        if (config.audioUrl) {
+          if (audioPlayer.paused) {
+            audioPlayer.play().then(() => {
+              isPlaying = true;
+              updatePlayUI();
+            }).catch(() => startSynthLoop());
+          } else {
+            audioPlayer.pause();
+            isPlaying = false;
+            updatePlayUI();
+          }
+        } else {
+          if (isPlaying) {
+            isPlaying = false;
+            stopSynthLoop();
+          } else {
+            startSynthLoop();
+          }
+          updatePlayUI();
+        }
+      }
+
+      function updatePlayUI() {
+        document.getElementById('playIcon').classList.toggle('hidden', isPlaying);
+        document.getElementById('pauseIcon').classList.toggle('hidden', !isPlaying);
+      }
+
+      function fmtTime(sec) {
+        if (!Number.isFinite(sec)) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+      document.getElementById('prevTrackBtn').addEventListener('click', () => {
+        if (config.audioUrl) audioPlayer.currentTime = 0;
+        else { synthElapsed = 0; noteIdx = 0; }
+      });
+      document.getElementById('forwardTrackBtn').addEventListener('click', () => {
+        if (config.audioUrl && audioPlayer.duration) {
+          audioPlayer.currentTime = Math.min(audioPlayer.duration, audioPlayer.currentTime + 10);
+        }
+      });
+      document.getElementById('muteBtn').addEventListener('click', () => {
+        isMuted = !isMuted;
+        audioPlayer.muted = isMuted;
+        document.getElementById('volOnIcon').classList.toggle('hidden', isMuted);
+        document.getElementById('volOffIcon').classList.toggle('hidden', !isMuted);
+      });
+
+      audioPlayer.addEventListener('timeupdate', () => {
+        if (!config.audioUrl || !audioPlayer.duration) return;
+        document.getElementById('audioProgress').value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+        document.getElementById('audioCurr').textContent = fmtTime(audioPlayer.currentTime);
+        document.getElementById('audioDur').textContent = fmtTime(audioPlayer.duration);
+      });
+
+      document.getElementById('audioProgress').addEventListener('input', (e) => {
+        if (config.audioUrl && audioPlayer.duration) {
+          audioPlayer.currentTime = (e.target.value / 100) * audioPlayer.duration;
+        }
+      });
+
+      /* =========================================================
+         RENDER CONTENT & POLAROID CAROUSEL
+         ========================================================= */
+      function renderAll() {
+        document.getElementById('countdownSubtitleEl').textContent = config.countdownSubtitle;
+        document.getElementById('letterMessageEl').textContent = config.letterMessage;
+        document.getElementById('letterSignatureEl').textContent = config.signature;
+        document.getElementById('songTitleEl').textContent = config.songTitle || 'Our song';
+        document.getElementById('songArtistEl').textContent = config.songArtist || 'For you';
+        document.getElementById('songCoverEl').src = config.coverUrl || DEFAULT_CONFIG.coverUrl;
+        document.getElementById('audioStatusHint').textContent = config.audioUrl
+          ? 'Custom MP3 ready'
+          : 'Playing romantic ambient melody • Upload MP3 in Customize';
+
+        renderPolaroids();
+      }
+
+      function renderPolaroids() {
+        const track = document.getElementById('polaroidTrack');
+        track.innerHTML = '';
+
+        config.memories.forEach((m, idx) => {
+          const card = document.createElement('div');
+          card.className = 'polaroid-card shrink-0 w-[265px] sm:w-[290px] relative';
+
+          const favBadge = m.favorite
+            ? `<span class="absolute top-4 left-4 z-10 rounded-full px-2.5 py-0.5 text-[10px] font-sans font-semibold bg-[#4a0714] text-[#e6c88d] shadow-md">★ Favorite</span>`
+            : '';
+
+          const displayMonth = m.favorite ? `${m.month} ★` : m.month;
+
+          card.innerHTML = `
+            ${favBadge}
+            <div class="relative aspect-[4/5] w-full overflow-hidden bg-[#2a060d] mb-3.5 group">
+              <img src="${m.src}" alt="${m.month}" class="w-full h-full object-cover" />
+              <button
+                type="button"
+                data-photo-idx="${idx}"
+                class="absolute bottom-2 right-2 rounded-full px-2.5 py-1 text-[10px] font-sans bg-black/70 text-[#f6efe6] border border-white/25 opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition"
+              >
+                Change Photo
+              </button>
+            </div>
+            <p class="font-script text-3xl text-center text-[#4a0714] leading-none">${displayMonth}</p>
+          `;
+
+          track.appendChild(card);
+        });
+
+        track.querySelectorAll('[data-photo-idx]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            quickPhotoIdx = Number(e.currentTarget.dataset.photoIdx);
+            quickPhotoInput.click();
+          });
+        });
+      }
+
+      quickPhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          config.memories[quickPhotoIdx].src = reader.result;
+          saveConfig();
+          renderPolaroids();
+          showToast('Photo Updated!');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      /* =========================================================
+         FLOW: UNLOCK -> COUNTDOWN -> CELEBRATION -> ENVELOPE -> GIFT
+         ========================================================= */
+      unlockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (passwordInput.value.trim() === String(config.password).trim()) {
+          lockError.classList.add('hidden');
+          // CRITICAL: Trigger autoplay immediately inside the unlock gesture
+          triggerAutoPlayAudio();
+
+          lockScreen.classList.add('opacity-0');
+          document.body.classList.remove('locked');
+          setTimeout(() => {
+            lockScreen.classList.add('hidden');
+            switchTo(countdownScreen);
+            startCountdown();
+          }, 420);
+        } else {
+          lockError.classList.remove('hidden');
+          passwordInput.classList.remove('animate-shake');
+          void passwordInput.offsetWidth;
+          passwordInput.classList.add('animate-shake');
+        }
+      });
+
+      function startCountdown(testSeconds = null) {
+        clearInterval(countdownTimer);
+        const endMs = testSeconds !== null
+          ? Date.now() + testSeconds * 1000
+          : new Date(config.targetDate).getTime();
+
+        const tick = () => {
+          const diff = Math.max(0, endMs - Date.now());
+          const d = Math.floor(diff / 86400000);
+          const h = Math.floor((diff / 3600000) % 24);
+          const m = Math.floor((diff / 60000) % 60);
+          const s = Math.floor((diff / 1000) % 60);
+
+          document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+          document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+          document.getElementById('cdMinutes').textContent = String(m).padStart(2, '0');
+          document.getElementById('cdSeconds').textContent = String(s).padStart(2, '0');
+
+          if (diff === 0) {
+            clearInterval(countdownTimer);
+            goToCelebration();
+          }
+        };
+        tick();
+        countdownTimer = setInterval(tick, 250);
+      }
+
+      function goToCelebration() {
+        clearInterval(countdownTimer);
+        clearTimeout(celebrationTimeout);
+        switchTo(celebrationScreen);
+        burstConfetti(140);
+        celebrationTimeout = setTimeout(() => {
+          switchTo(envelopeScreen);
+        }, 3500);
+      }
+
+      celebrationScreen.addEventListener('click', () => {
+        clearTimeout(celebrationTimeout);
+        switchTo(envelopeScreen);
+      });
+
+      document.getElementById('test5sBtn').addEventListener('click', () => startCountdown(5));
+      document.getElementById('skipToGiftBtn').addEventListener('click', goToCelebration);
+
+      const envelopeTrigger = document.getElementById('envelopeTrigger');
+      envelopeTrigger.addEventListener('click', () => {
+        triggerAutoPlayAudio(); // Fallback ensure audio is playing
+        envelopeTrigger.classList.add('opening');
+        burstConfetti(90);
+        setTimeout(() => {
+          envelopeTrigger.classList.remove('opening');
+          switchTo(giftExperience);
+        }, 550);
+      });
+
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        typewriterStarted = false;
+        document.getElementById('twLine1').textContent = '';
+        document.getElementById('twLine2').textContent = '';
+        document.getElementById('twLine3').textContent = '';
+        switchTo(countdownScreen);
+        startCountdown(5);
+      });
+
+      /* =========================================================
+         TYPEWRITER OUTRO (IntersectionObserver)
+         ========================================================= */
+      function typeText(el, text, speed = 65) {
+        return new Promise((resolve) => {
+          el.classList.add('cursor-blink');
+          let i = 0;
+          const timer = setInterval(() => {
+            el.textContent += text.charAt(i);
+            i++;
+            if (i >= text.length) {
+              clearInterval(timer);
+              el.classList.remove('cursor-blink');
+              resolve();
+            }
+          }, speed);
+        });
+      }
+
+      const outroObserver = new IntersectionObserver((entries) => {
+        entries.forEach(async (entry) => {
+          if (entry.isIntersecting && !typewriterStarted) {
+            typewriterStarted = true;
+            await typeText(document.getElementById('twLine1'), config.outro1, 65);
+            await new Promise((r) => setTimeout(r, 250));
+            await typeText(document.getElementById('twLine2'), config.outro2, 75);
+            await new Promise((r) => setTimeout(r, 250));
+            await typeText(document.getElementById('twLine3'), config.outro3, 50);
+          }
+        });
+      }, { threshold: 0.4 });
+      outroObserver.observe(document.getElementById('outroSection'));
+
+      /* =========================================================
+         CUSTOMIZE DRAWER
+         ========================================================= */
+      function populateDrawer() {
+        document.getElementById('cfgPassword').value = config.password;
+        document.getElementById('cfgTargetDate').value = config.targetDate;
+        document.getElementById('cfgSongTitle').value = config.songTitle;
+        document.getElementById('cfgSongArtist').value = config.songArtist;
+        document.getElementById('cfgAudioUrl').value = config.audioUrl.startsWith('data:') ? '' : config.audioUrl;
+        document.getElementById('cfgLetter').value = config.letterMessage;
+        document.getElementById('cfgSignature').value = config.signature;
+        document.getElementById('cfgOutro1').value = config.outro1;
+        document.getElementById('cfgOutro2').value = config.outro2;
+        document.getElementById('cfgOutro3').value = config.outro3;
+
+        const list = document.getElementById('drawerPhotosList');
+        list.innerHTML = '';
+        config.memories.forEach((m, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2.5 bg-black/35 border border-white/10 rounded-xl p-2';
+          row.innerHTML = `
+            <img src="${m.src}" alt="${m.month}" class="w-9 h-11 rounded object-cover shrink-0" />
+            <span class="flex-1 text-xs">${m.month}${m.favorite ? ' ★' : ''}</span>
+            <label class="cursor-pointer rounded-lg px-2.5 py-1 text-[11px] bg-white/10 hover:bg-white/20">
+              Upload
+              <input type="file" accept="image/*" data-d-idx="${idx}" class="hidden drawer-img-inp" />
+            </label>
+          `;
+          list.appendChild(row);
+        });
+
+        list.querySelectorAll('.drawer-img-inp').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const idx = Number(e.target.dataset.dIdx);
+            const reader = new FileReader();
+            reader.onload = () => {
+              config.memories[idx].src = reader.result;
+              renderPolaroids();
+              populateDrawer();
+              showToast('Photo Updated!');
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+      }
+
+      openCustomizeBtn.addEventListener('click', () => {
+        populateDrawer();
+        customizeDrawer.classList.remove('hidden');
+        customizeDrawer.classList.add('flex');
+      });
+
+      document.getElementById('closeCustomizeBtn').addEventListener('click', () => {
+        customizeDrawer.classList.add('hidden');
+        customizeDrawer.classList.remove('flex');
+      });
+
+      document.getElementById('drawerPreview5sBtn').addEventListener('click', () => {
+        customizeDrawer.classList.add('hidden');
+        lockScreen.classList.add('hidden');
+        document.body.classList.remove('locked');
+        switchTo(countdownScreen);
+        startCountdown(5);
+      });
+
+      document.getElementById('drawerJumpGiftBtn').addEventListener('click', () => {
+        customizeDrawer.classList.add('hidden');
+        lockScreen.classList.add('hidden');
+        document.body.classList.remove('locked');
+        triggerAutoPlayAudio();
+        switchTo(giftExperience);
+      });
+
+      document.getElementById('drawerHideEditBtn').addEventListener('click', () => {
+        openCustomizeBtn.classList.add('hidden');
+        customizeDrawer.classList.add('hidden');
+      });
+
+      document.getElementById('drawerLockNowBtn').addEventListener('click', () => {
+        customizeDrawer.classList.add('hidden');
+        passwordInput.value = '';
+        lockScreen.classList.remove('hidden', 'opacity-0');
+        document.body.classList.add('locked');
+      });
+
+      document.getElementById('cfgMp3File').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          config.audioUrl = reader.result;
+          saveConfig();
+          renderAll();
+          triggerAutoPlayAudio();
+          showToast('MP3 Loaded!');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('cfgCoverFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          config.coverUrl = reader.result;
+          saveConfig();
+          renderAll();
+          showToast('Cover Loaded!');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('saveApplyBtn').addEventListener('click', () => {
+        config.password = document.getElementById('cfgPassword').value.trim() || '31/12/2026';
+        config.targetDate = document.getElementById('cfgTargetDate').value || '2027-01-01T00:00';
+        config.songTitle = document.getElementById('cfgSongTitle').value;
+        config.songArtist = document.getElementById('cfgSongArtist').value;
+        const urlVal = document.getElementById('cfgAudioUrl').value.trim();
+        if (urlVal) config.audioUrl = urlVal;
+        config.letterMessage = document.getElementById('cfgLetter').value;
+        config.signature = document.getElementById('cfgSignature').value;
+        config.outro1 = document.getElementById('cfgOutro1').value;
+        config.outro2 = document.getElementById('cfgOutro2').value;
+        config.outro3 = document.getElementById('cfgOutro3').value;
+
+        saveConfig();
+        renderAll();
+        showToast('Saved!');
+      });
+
+      document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        config = structuredClone(DEFAULT_CONFIG);
+        renderAll();
+        populateDrawer();
+        showToast('Reset to Default');
+      });
+
+      /* =========================================================
+         SNOW SPARKLES & CONFETTI CANVASES
+         ========================================================= */
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let flakes = [];
+      let confetti = [];
+
+      function resizeCanvases() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function initSnow() {
+        flakes = Array.from({ length: 65 }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 1.9 + 0.5,
+          vy: Math.random() * 0.45 + 0.14,
+          vx: (Math.random() - 0.5) * 0.25,
+          a: Math.random() * 0.55 + 0.2,
+          pink: Math.random() > 0.72
+        }));
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > snowCanvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = f.pink
+            ? `rgba(232, 180, 184, ${f.a})`
+            : `rgba(255, 248, 242, ${f.a})`;
+          snowCtx.fill();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      function burstConfetti(count = 120) {
+        const colors = ['#e6c88d', '#fff5e4', '#e8b4b8', '#7d1128'];
+        for (let i = 0; i < count; i++) {
+          confetti.push({
+            x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 160,
+            y: confettiCanvas.height * 0.42,
+            w: Math.random() * 9 + 4,
+            h: Math.random() * 4 + 3,
+            vx: (Math.random() - 0.5) * 13,
+            vy: Math.random() * -12 - 3,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+          });
+        }
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confetti = confetti.filter((c) => c.life > 0.02);
+        for (const c of confetti) {
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.25;
+          c.vx *= 0.99;
+          c.rot += c.vr;
+          c.life -= 0.01;
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, c.life);
+          confettiCtx.translate(c.x, c.y);
+          confettiCtx.rotate(c.rot);
+          confettiCtx.fillStyle = c.color;
+          confettiCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          confettiCtx.restore();
+        }
+        requestAnimationFrame(animateConfetti);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvases();
+        initSnow();
+      });
+
+      window.addEventListener('load', () => {
+        resizeCanvases();
+        initSnow();
+        animateSnow();
+        animateConfetti();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
